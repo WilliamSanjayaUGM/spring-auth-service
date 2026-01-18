@@ -1,0 +1,39 @@
+spring:
+  cloud:
+    consul:
+      discovery:
+        enabled: true
+        register: true
+        service-name: groceries-auth
+        prefer-ip-address: true
+        heartbeat:
+            enabled: true
+        health-check-interval: 15s
+  ldap:
+    urls: ldap://localhost:10389
+    host: localhost
+    port: 10389
+    base: dc=example,dc=com
+    username: uid=admin,ou=system
+    password: ${LDAP_SECRET}
+    user-dn-patterns:
+      - uid={0},ou=people
+    base-environment:
+      group-search-base: ou=groups
+  auth:
+    jwtSigningKey: ${JWT_SIGNING_KEY}
+
+security:
+  session:
+    cookie-name: API-SESSION
+
+keycloak:
+  auth-server-url: http://localhost:8080
+  realm: pt-sanjaya-grocery
+  client-id: grocery-ui
+
+app:
+  oauth2:
+    frontend-origin: http://localhost:8088
+  stepup:
+    callback: http://localhost:8080/auth/step-up/callback

@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: groceries-auth
+  profiles:
+    active: dev
+  config:
+    import: "optional:consul:"
+  cloud:
+    consul:
+      host: localhost
+      port: 8500
+      config:
+        name: application
+        defaultContext: groceries-auth
+        enabled: true
+        format: yaml
+        prefixes: 
+          - config
+        profile-separator: ","
+        data-key: data
+        watch:
+          enabled: true
+        include-profile-specific-sources: true
+        fail-fast: true
+        retry:
+          initial-interval: 1000
+          max-attempts: 6
+          multiplier: 1.5
+server:
+  port: 8081
