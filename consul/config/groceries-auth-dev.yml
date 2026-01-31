@@ -1,3 +1,19 @@
+server:
+  port: 8081
+  ssl:
+    enabled: true
+    ssl-provider: JDK
+    protocol: TLS
+    enabled-protocols: TLSv1.3,TLSv1.2
+    key-store: classpath:keystore/groceries-auth-keystore.p12
+    key-store-password: ${KEYSTORE_PASSWORD}
+    key-store-type: PKCS12
+    key-alias: groceries-auth
+    trust-store: classpath:keystore/groceries-auth-truststore.p12
+    trust-store-password: ${TRUSTORE_PASSWORD}
+    trust-store-type: PKCS12
+    client-auth: need
+
 spring:
   cloud:
     consul:
@@ -5,9 +21,17 @@ spring:
         enabled: true
         register: true
         service-name: groceries-auth
-        prefer-ip-address: true
+
+        # prefer-ip-address: true
+        prefer-ip-address: false
+        hostname: groceries-auth
+        scheme: https
+        port: 8081
+        metadata:
+          secure: "true"
+        
         heartbeat:
-            enabled: true
+          enabled: true
         health-check-interval: 15s
   ldap:
     urls: ldap://localhost:10389
@@ -28,12 +52,16 @@ security:
     cookie-name: API-SESSION
 
 keycloak:
-  auth-server-url: http://localhost:8080
-  realm: pt-sanjaya-grocery
-  client-id: grocery-ui
+  auth-server-url: https://localhost:8443
+  realm: ${KEYCLOAK_REALM}
+  client-id: ${OAUTH_CLIENT_ID}
 
 app:
   oauth2:
-    frontend-origin: http://localhost:8088
+    frontend-origin: https://localhost:8088
   stepup:
-    callback: http://localhost:8080/auth/step-up/callback
+    callback: https://localhost:8080/auth/step-up/callback
+    
+logging:
+  level:
+    javax.net.ssl: TRACE
